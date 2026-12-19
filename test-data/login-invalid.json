@@ -1,0 +1,16 @@
+[
+  {
+    "tcId": "DEMO_LOGIN_TC_002",
+    "title": "Không đăng nhập được khi sai mật khẩu",
+    "description": "Tài khoản hợp lệ nhưng mật khẩu sinh ngẫu nhiên thì hệ thống phải giữ người dùng ở trang đăng nhập.",
+    "username": "valid",
+    "password": "random"
+  },
+  {
+    "tcId": "DEMO_LOGIN_TC_003",
+    "title": "Không đăng nhập được với tài khoản không tồn tại",
+    "description": "Tài khoản và mật khẩu đều sinh ngẫu nhiên (chưa từng tồn tại) thì hệ thống phải giữ người dùng ở trang đăng nhập.",
+    "username": "random",
+    "password": "random"
+  }
+]

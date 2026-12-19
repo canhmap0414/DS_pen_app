@@ -1,0 +1,29 @@
+{
+  "name": "auto3-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + TypeScript automation framework",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "cross-env HEADLESS=false playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "report": "node -e \"require('fs').rmSync('reports/allure-report',{recursive:true,force:true})\" && allure generate reports/allure-results && allure open reports/allure-report",
+    "report:watch": "allure watch reports/allure-results",
+    "report:html": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.10.0",
+    "allure": "^3.15.0",
+    "allure-playwright": "^3.10.2",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.2",
+    "winston": "^3.17.0"
+  },
+  "overrides": {
+    "dompurify": "^3.4.17"
+  }
+}

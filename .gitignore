@@ -1,0 +1,22 @@
+# Test output — gom hết trong reports/
+reports/
+
+# Thư mục mặc định của tool (phòng khi config bị bỏ sót)
+allure-results/
+allure-report/
+test-results/
+playwright-report/
+blob-report/
+
+# Dependencies
+node_modules/
+
+# Credentials
+.env
+
+# Playwright MCP evidence · permission theo máy
+.playwright-mcp/
+.claude/settings.local.json
+
+#data source project
+data/
