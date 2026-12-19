@@ -297,8 +297,9 @@ func (h *OrderHandler) Cancel(c *gin.Context) {
 		}
 
 		// Lock both users in id order so two concurrent cancellations can't deadlock.
+		// Unscoped: the buyer or seller may be soft-deleted by now.
 		var users []models.User
-		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id", "points").
+		if err := tx.Unscoped().Clauses(clause.Locking{Strength: "UPDATE"}).Select("id", "points").
 			Where("id IN ?", []string{o.BuyerID, o.SellerID}).Order("id").Find(&users).Error; err != nil {
 			return err
 		}

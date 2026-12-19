@@ -96,6 +96,7 @@ func main() {
 	admin.GET("/users", userH.List)
 	admin.POST("/users", userH.Create)
 	admin.GET("/users/:id", userH.Get)
+	admin.DELETE("/users/:id", userH.Delete)
 	admin.POST("/users/:id/points", userH.AdjustPoints)
 
 	if err := r.Run(":" + cfg.Port); err != nil {

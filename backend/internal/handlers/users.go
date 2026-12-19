@@ -165,6 +165,49 @@ func trimmedOrNil(s *string) *string {
 	return &v
 }
 
+// Delete is a soft delete: orders, chats and the point ledger keep pointing at the user.
+// Admins can't be deleted here (this also covers deleting yourself), and neither can users
+// with orders still in progress. The user's published products are taken off sale.
+func (h *UserHandler) Delete(c *gin.Context) {
+	id, ok := pathID(c)
+	if !ok {
+		return
+	}
+	err := h.DB.Transaction(func(tx *gorm.DB) error {
+		var user models.User
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).First(&user).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return &apiError{http.StatusNotFound, "not_found"}
+			}
+			return err
+		}
+		if user.Role == models.RoleAdmin {
+			return &apiError{http.StatusConflict, "cannot_delete_admin"}
+		}
+		var openOrders int64
+		if err := tx.Model(&models.Order{}).
+			Where("(buyer_id = ? OR seller_id = ?) AND status IN ?", id, id,
+				[]string{models.OrderStatusPaid, models.OrderStatusShipped}).
+			Count(&openOrders).Error; err != nil {
+			return err
+		}
+		if openOrders > 0 {
+			return &apiError{http.StatusConflict, "user_has_open_orders"}
+		}
+		if err := tx.Model(&models.Product{}).
+			Where("owner_id = ? AND status = ?", id, models.ProductStatusPublished).
+			Update("status", models.ProductStatusUnpublished).Error; err != nil {
+			return err
+		}
+		return tx.Delete(&user).Error
+	})
+	if err != nil {
+		respondErr(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
 type adjustPointsInput struct {
 	Mode   string  `json:"mode" binding:"required,oneof=add subtract"`
 	Amount int     `json:"amount" binding:"required,min=1,max=1000000000"`

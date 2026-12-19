@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { userApi, type AdminUser, type UserListParams } from '../api/client'
+import UserDeleteButton from '../components/UserDeleteButton'
 import { UserRoleTag, UserStatusTag } from '../components/UserTags'
 import { useErrorText } from '../hooks/useErrorText'
 
@@ -33,6 +34,11 @@ export default function UsersPage() {
 
   // Any filter change goes back to the first page.
   const setFilter = (patch: Partial<UserListParams>) => setParams((p) => ({ ...p, ...patch, page: 1 }))
+
+  // Deleting the only row of the last page would leave an empty page behind.
+  const onDeleted = () => {
+    if (users.data?.items.length === 1) setParams((p) => ({ ...p, page: Math.max(1, (p.page ?? 1) - 1) }))
+  }
 
   const columns: ColumnsType<AdminUser> = [
     { title: t('common.id'), dataIndex: 'id', width: 140 },
@@ -81,6 +87,12 @@ export default function UsersPage() {
       dataIndex: 'created_at',
       width: 160,
       render: formatTime,
+    },
+    {
+      title: t('common.actions'),
+      key: 'actions',
+      width: 100,
+      render: (_, u) => <UserDeleteButton user={u} compact onDeleted={onDeleted} />,
     },
   ]
 
@@ -131,7 +143,7 @@ export default function UsersPage() {
         columns={columns}
         dataSource={users.data?.items ?? []}
         loading={users.isFetching}
-        scroll={{ x: 1040 }}
+        scroll={{ x: 1140 }}
         pagination={{
           current: params.page,
           pageSize: params.page_size,

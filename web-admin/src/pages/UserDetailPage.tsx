@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { userApi } from '../api/client'
 import AdjustPointsModal from '../components/AdjustPointsModal'
+import UserDeleteButton from '../components/UserDeleteButton'
 import { UserRoleTag, UserStatusTag } from '../components/UserTags'
 import { useErrorText } from '../hooks/useErrorText'
 
@@ -51,7 +52,10 @@ export default function UserDetailPage() {
   return (
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Breadcrumb items={[{ title: <Link to="/users">{t('users.title')}</Link> }, { title: u.username }]} />
-      <Card>
+      <Card
+        title={t('users.user')}
+        extra={<UserDeleteButton user={u} onDeleted={() => navigate('/users', { replace: true })} />}
+      >
         <Space size="large" align="center" style={{ marginBottom: 24 }}>
           <Avatar size={72} src={u.avatar_url ?? undefined} icon={<UserOutlined />} />
           <Space orientation="vertical" size={4}>

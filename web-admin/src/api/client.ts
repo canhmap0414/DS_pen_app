@@ -92,6 +92,7 @@ export const userApi = {
   adjustPoints: (id: string, input: AdjustPointsInput) =>
     api.post<AdminUser>(`/admin/users/${id}/points`, input).then((r) => r.data),
   create: (input: CreateUserInput) => api.post<AdminUser>('/admin/users', input).then((r) => r.data),
+  remove: (id: string) => api.delete(`/admin/users/${id}`),
 }
 
 export interface AdjustPointsInput {
